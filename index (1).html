@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Merry Christmas, bé Trà</title>
+<meta name="claude:search" content="Thiệp Giáng sinh động: cây thông bằng đèn lấp lánh, tuyết rơi và lời yêu thương. Chạm vào màn hình để bắn pháo hoa trái tim.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071a2b;--ink:#fff4e6;--gold:#ffd166;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:'Dancing Script',cursive;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+header,footer{position:fixed;left:0;right:0;padding:0 16px;pointer-events:none;z-index:1;text-shadow:0 0 14px #000}
+header{top:calc(3vh + env(safe-area-inset-top,0px))}
+footer{bottom:calc(3vh + env(safe-area-inset-bottom,0px))}
+h1{margin:0;color:var(--gold);font-size:clamp(2.2rem,10vw,4rem)}
+p{margin:0;font-size:clamp(1.5rem,6.5vw,2.4rem);line-height:1.35}
+</style>
+<header><h1>Merry Christmas</h1></header>
+<canvas id="c" aria-label="Cây thông Noel lấp lánh"></canvas>
+<footer><p>Anh yêu em,<br>bé Trà iu dấu của anh ❤️</p><p style="font-size:1rem;opacity:.7">Chạm vào màn hình đi em</p></footer>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H;function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',size);
+const R=Math.random,cols=['#ff5d73','#ffd166','#7bdff2','#fff4e6'];
+const tree=Array.from({length:520},(_,i)=>({h:i/520,a:i*2.4,c:i%6?'#2fbf71':cols[i/6%4|0],p:R()*7}));
+const snow=Array.from({length:110},()=>({x:R(),y:R(),r:R()*2+1,v:R()*.001+.0005}));
+let hearts=[];
+function burst(px,py){for(let i=0;i<24;i++){const a=i/24*6.283,s=1+R()*3;hearts.push({x:px,y:py,dx:Math.cos(a)*s,dy:Math.sin(a)*s,l:1})}}
+addEventListener('pointerdown',e=>burst(e.clientX,e.clientY));
+function dot(px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,6.283);x.fill()}
+function draw(t){
+x.clearRect(0,0,W,H);
+const th=H*.52,top=H*.18,w=Math.min(W*.4,th*.42),rot=t*.0006;
+x.fillStyle='#8a5a3b';x.fillRect(W/2-12,top+th,24,H*.04);
+tree.map(p=>{const a=p.a+rot,tier=.75+.25*((p.h*5)%1),r=w*p.h*tier;return{p,px:W/2+Math.cos(a)*r,py:top+p.h*th+Math.sin(a)*r*.18,z:Math.sin(a)}})
+.sort((a,b)=>a.z-b.z).forEach(o=>{const light=o.p.c!=='#2fbf71';x.globalAlpha=(.55+.45*(o.z+1)/2)*(light?.6+.4*Math.sin(t*.005+o.p.p):1);x.shadowBlur=light?12:0;x.shadowColor=o.p.c;dot(o.px,o.py,light?4.5:3.2,o.p.c)});
+x.globalAlpha=1;x.shadowBlur=20;x.shadowColor='#ffd166';x.fillStyle='#ffd166';x.font='36px serif';x.textAlign='center';x.fillText('★',W/2,top+6);x.shadowBlur=0;
+snow.forEach(s=>{s.y=(s.y+s.v)%1;dot(s.x*W+Math.sin(t*.001+s.r*9)*8,s.y*H,s.r,'#ffffffaa')});
+hearts=hearts.filter(h=>h.l>0);x.font='18px serif';
+hearts.forEach(h=>{h.x+=h.dx;h.y+=h.dy;h.dy+=.04;h.l-=.012;x.globalAlpha=Math.max(h.l,0);x.fillText('❤️',h.x,h.y)});
+x.globalAlpha=1;requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+setTimeout(()=>burst(W/2,H*.3),900);
+</script>
